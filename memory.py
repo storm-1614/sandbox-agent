@@ -10,8 +10,10 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -22,12 +24,12 @@ WORKDIR = Path(os.environ.get("SANDBOX_MEMORY_DIR", ROOT / "memory"))
 EPISODES_PATH = WORKDIR / "episodes.jsonl"
 LESSONS_PATH = WORKDIR / "lessons.json"
 RULES_PATH = ROOT / "docs" / "rules_map.json"
+STRATEGY_DIR = ROOT / "docs" / "strategy"
 CARD_PATH = WORKDIR / "memory_card.md"
 PLAYBOOK_PATH = WORKDIR / "playbook.md"
 CHANGELOG_PATH = WORKDIR / "CHANGELOG.md"
 STATUS_PATH = WORKDIR / "status.json"
 MAX_CARD_EPISODES = 8
-MAX_PLAYBOOK_LESSONS = 60
 VALID_STATUS = {"active", "candidate", "retired"}
 
 
@@ -84,6 +86,11 @@ def load_episodes() -> list[dict[str, Any]]:
             if isinstance(item, dict):
                 out.append(item)
     return out
+
+
+def _operating_history(episodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """示例与旧局资料整理记录不表示本局发生过操作。"""
+    return [ep for ep in episodes if ep.get("stage") not in {"示例", "历史资料整理"}]
 
 
 def load_rules_map() -> list[dict[str, Any]]:
@@ -294,25 +301,78 @@ def record_episode(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _keywords(text: str) -> list[str]:
-    return [x for x in str(text).replace("，", " ").replace(",", " ").replace("/", " ").split() if x]
+def _matches(word: str, text: str) -> bool:
+    """中文允许子串，操作码与产品编号须有边界，避免 dd 命中 ddyl。"""
+    word = word.strip().casefold()
+    text = text.casefold()
+    if not word:
+        return False
+    if word.isascii() and word.isalnum():
+        return bool(re.search(r"(?<![a-z0-9])" + re.escape(word) + r"(?![a-z0-9])", text))
+    return word in text
+
+
+def _strategy_refs(year: int | None, quarter: int | None, text: str) -> list[dict[str, Any]]:
+    """按主题检索历史案例，年季仅用于同主题排序或无主题时导航。"""
+    ranked = []
+    for item in _load_json(STRATEGY_DIR / "index.json", []):
+        hits = sum(_matches(k, text) for k in item["keywords"])
+        period = int(year in item.get("years", [])) + int(quarter in item.get("quarters", []))
+        if hits or (period and text.strip() in ("", "决策", "执行", "复盘")):
+            ranked.append((hits, period, item))
+    ranked.sort(key=lambda row: (-row[0], -row[1]))
+    return [dict(item, file="docs/strategy/" + item["file"]) for _, _, item in ranked[:3]]
+
+
+def _market_refs(year: int | None, text: str) -> list[dict[str, str]]:
+    """只在点名产品或市场时查旧局，保留零订单组合。"""
+    if year not in range(2, 7):
+        return []
+    products = {p for p in ("P1", "P2", "P3", "P4", "P5") if _matches(p, text)}
+    markets = {m for m in ("本地", "区域", "国内", "亚洲", "国际") if m in text}
+    if not (products or markets):
+        return []
+    with (STRATEGY_DIR / "data" / "markets.csv").open(encoding="utf-8", newline="") as f:
+        return [
+            row for row in csv.DictReader(f)
+            if row["年份"] == str(year)
+            and (not products or row["产品"] in products)
+            and (not markets or row["市场"] in markets)
+        ]
 
 
 def _lesson_score(lesson: dict[str, Any], tags: set[str], phase: str) -> float:
-    lesson_tags = {str(x) for x in lesson.get("tags", [])}
-    score = 3.0 * len(tags & lesson_tags)
+    lesson_tags = {str(x).casefold() for x in lesson.get("tags", [])}
+    query = {tag.casefold() for tag in tags} - {"决策", "执行", "复盘"}
+    score = 3.0 * len(query & lesson_tags)
     blob = " ".join(
         str(lesson.get(k, "")) for k in ("title", "trigger", "action", "avoid")
     ) + " " + " ".join(lesson_tags)
-    for tag in tags:
-        if tag and tag in blob:
+    for tag in query:
+        if _matches(tag, blob):
             score += 1.0
-    if phase and phase in blob:
+        elif any(_matches(k, tag) for k in lesson_tags):
+            score += 2.0
+    if query and not score:
+        return 0.0
+    if phase.casefold() in query and _matches(phase, blob):
         score += 1.0
     if lesson.get("status") == "active":
         score += 2.0
     score += float(lesson.get("confidence", 0.0))
     return score
+
+
+def _period_score(lesson: dict[str, Any], year: int | None, quarter: int | None) -> float:
+    tags = set(lesson.get("tags", []))
+    adjustment = 0.0
+    if year is not None and 1 <= year <= 6:
+        years = {f"第{n}年" for n in "一二三四五六"}
+        if tags & years:
+            adjustment += 1.0 if f"第{'一二三四五六'[year-1]}年" in tags else -2.5
+    if quarter is not None and tags & {"Q1", "Q2", "Q3", "Q4"}:
+        adjustment += 0.5 if f"Q{quarter}" in tags else -1.0
+    return adjustment
 
 
 def retrieve(
@@ -336,20 +396,21 @@ def retrieve(
             continue
         score = _lesson_score(lesson, tagset, phase)
         if score > 0:
-            scored.append((score, lesson))
+            scored.append((score + _period_score(lesson, year, quarter), lesson))
     scored.sort(key=lambda x: (-x[0], -float(x[1].get("confidence", 0)), str(x[1].get("id", ""))))
     selected = [dict(x[1], _score=round(x[0], 2)) for x in scored[:limit]]
     rules = []
-    text = " ".join(sorted(tagset)) + " " + phase
+    text = " ".join(sorted(tagset))
     for item in load_rules_map():
-        hits = sum(1 for kw in item.get("keywords", []) if kw and kw in text)
+        hits = sum(_matches(kw, text) for kw in item.get("keywords", []))
         if hits:
             rules.append((hits, item))
     rules.sort(key=lambda x: -x[0])
     rule_refs = [x[1] for x in rules[:4]]
     episodes = load_episodes()
+    history = _operating_history(episodes)
     recent = []
-    for ep in reversed(episodes):
+    for ep in reversed(history):
         if year is not None and int(ep.get("year", 0)) != int(year):
             continue
         if quarter is not None and int(ep.get("quarter", 0)) != int(quarter):
@@ -358,13 +419,15 @@ def retrieve(
         if len(recent) >= 5:
             break
     if not recent:
-        recent = list(reversed(episodes[-5:]))
+        recent = list(reversed(history[-5:]))
     return {
         "year": year,
         "quarter": quarter,
         "phase": phase,
         "tags": sorted(tagset),
         "rules": rule_refs,
+        "strategy": _strategy_refs(year, quarter, text),
+        "historical_markets": _market_refs(year, text),
         "lessons": selected,
         "recent_episodes": recent,
         "total_lessons": len(lessons),
@@ -381,6 +444,8 @@ def _format_lesson(lesson: dict[str, Any]) -> list[str]:
     ]
     if lesson.get("avoid"):
         lines.append(f"  - 避免：{lesson.get('avoid')}")
+    if str(lesson.get("source", "")).startswith("历史经验 "):
+        lines.append(f"  - {lesson['source']} · " + "、".join(lesson.get("citations", [])))
     if lesson.get("tags"):
         lines.append(f"  - 标签：{', '.join(lesson['tags'])}")
     return lines
@@ -395,12 +460,25 @@ def render_retrieve_markdown(result: dict[str, Any]) -> str:
     else:
         out.append("- 未匹配到专题；操作前仍须读 `README.md` 与 `docs/operations.md`。")
     out.append("")
-    out.append("## 可复用经验（按相关度）")
+    if result.get("strategy"):
+        out += ["## 历史案例（重新核算，不能代替本局规则和状态）", ""]
+        for item in result["strategy"]:
+            out.append(f"- **{item['topic']}** · `{item['file']}`  {item['check']}")
+        out.append("")
+    if result.get("historical_markets"):
+        out += ["## 历史订单池（非本场预测，见 docs/strategy/global.md）", "",
+                "| 产品 | 市场 | 订单数 | 件数 | 均价（万/件） | 现款单 | 双证单 |",
+                "|---|---|---:|---:|---:|---:|---:|"]
+        for row in result["historical_markets"]:
+            fields = ("产品", "市场", "订单数", "件数", "加权均价", "现款单", "双认证")
+            out.append("| " + " | ".join(row[k] for k in fields) + " |")
+        out.append("")
+    out.append("## 可复用经验（按相关度，候选仅供验证）")
     if result["lessons"]:
         for lesson in result["lessons"]:
             out.extend(_format_lesson(lesson))
     else:
-        out.append("- 暂无匹配的 active 经验；先按硬规则执行，并把本步复盘写入记忆。")
+        out.append("- 暂无匹配经验。可加 `--include-candidates` 查看待验证策略，操作前先核实本局规则。")
     out.append("")
     out.append("## 最近经验事件")
     if result["recent_episodes"]:
@@ -433,8 +511,9 @@ def refresh_views() -> None:
         f"> 自动生成于 {_now()}；由 `memory.py` 维护，不要手改本文件。",
         "",
     ]
-    if episodes:
-        last = episodes[-1]
+    history = _operating_history(episodes)
+    if history:
+        last = history[-1]
         card += [
             "## 当前进度",
             f"- 最近一步：{last.get('id')} · Y{last.get('year')}Q{last.get('quarter')} · {last.get('stage')}",
@@ -446,7 +525,7 @@ def refresh_views() -> None:
     else:
         card += [
             "## 当前进度",
-            "- 尚未记录实盘/模拟步骤；先读取实时 `GET /api/state` 和 `ops`，从第 1 年 Q1 按主方案执行并记录。",
+            "- 暂无本轮经营记录。先查实时状态与可用操作。示例和历史复盘不代表本轮进度。",
             "",
         ]
     card += [
@@ -454,6 +533,7 @@ def refresh_views() -> None:
         "1. 读实时状态与 `ops`，并检索本步相关规则入口与经验。",
         "2. 先核算现金/交期/风险，再执行单个操作；写操作后回读校验。",
         "3. 用 `memory.py record` 记录观察、决策、结果、验证与新教训。",
+        "4. 用 `retrieve` 按主题找 `docs/strategy/` 的历史案例。加 `--include-candidates` 可对比候选，先复核本场参数。",
         "",
         "## 高置信度 active 经验（最多 12 条）",
     ]
@@ -471,8 +551,8 @@ def refresh_views() -> None:
             card.append(f"- [{lesson['id']}] {lesson['title']}（{lesson['confidence']}）：{lesson['action']}")
         card.append("")
     card += ["## 最近事件", ""]
-    if episodes:
-        for ep in episodes[-MAX_CARD_EPISODES:]:
+    if history:
+        for ep in history[-MAX_CARD_EPISODES:]:
             card.append(f"- {ep.get('id')} Y{ep.get('year')}Q{ep.get('quarter')} [{ep.get('stage')}] {ep.get('summary')}")
     else:
         card.append("- 暂无。")
@@ -483,7 +563,7 @@ def refresh_views() -> None:
     play = ["# 自学习经验手册", "", f"> 自动生成于 {_now()}；按标签和触发条件检索，勿替代硬规则。", ""]
     play.append("## Active 经验")
     if active:
-        for lesson in active[:MAX_PLAYBOOK_LESSONS]:
+        for lesson in active:
             play.extend(_format_lesson(lesson))
             if lesson.get("evidence"):
                 play.append(f"  - 证据：{'; '.join(str(x) for x in lesson['evidence'][-3:])}")
@@ -492,7 +572,7 @@ def refresh_views() -> None:
     play.append("")
     play.append("## Candidate 待验证经验")
     if candidates:
-        for lesson in candidates[:MAX_PLAYBOOK_LESSONS]:
+        for lesson in candidates:
             play.extend(_format_lesson(lesson))
             if lesson.get("evidence"):
                 play.append(f"  - 证据：{'; '.join(str(x) for x in lesson['evidence'][-3:])}")
@@ -508,6 +588,7 @@ def refresh_views() -> None:
         "candidate": len(candidates),
         "retired": sum(1 for x in lessons if x.get("status") == "retired"),
         "latest_episode": episodes[-1].get("id") if episodes else None,
+        "latest_operating_episode": history[-1].get("id") if history else None,
     }
     _atomic_write(STATUS_PATH, json.dumps(status, ensure_ascii=False, indent=2) + "\n")
 

@@ -1,9 +1,10 @@
 {
-  "updated_at": "2026-12-31 12:51:23+0800",
-  "episodes": 1,
-  "lessons": 17,
-  "active": 15,
-  "candidate": 2,
+  "updated_at": "2026-12-31 13:38:43+0800",
+  "episodes": 2,
+  "lessons": 76,
+  "active": 23,
+  "candidate": 53,
   "retired": 0,
-  "latest_episode": "E000001"
+  "latest_episode": "E000002",
+  "latest_operating_episode": null
 }

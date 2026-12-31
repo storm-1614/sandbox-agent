@@ -2,7 +2,7 @@
 
 用 **Codex** 或 **DeepSeek Harness** 对话操作大学生创业模拟平台。你用中文下达经营指令，智能体在项目目录里读取规则和经验，调用 `app.py` 查询学生端、执行操作并核对结果。
 
-[接入智能体](#接入智能体) · [对话操作示例](#对话操作示例) · [离线模拟](#离线模拟)
+[新手教程](docs/strategy/tutorial.md) · [接入智能体](#接入智能体) · [对话操作示例](#对话操作示例) · [经营知识库](#经营知识库) · [离线模拟](#离线模拟)
 
 > 仅支持学生账号的学生端接口，不包含教师端 / 管理端功能。请只在获得许可的账号与环境中使用。
 
@@ -83,6 +83,43 @@ app.api_current_ops()，对应 GET /api/state 和 GET /api/ops。不用启动本
 | 年末报表 | 用 `app.api_report_preview()` 试算报表，核对留存收益和资产负债平衡，先别提交。 |
 
 每次实际操作都应单次提交、立即回读。可用操作代码见[操作手册](docs/operations.md)，经验记录流程见[自学习协议](docs/self_learning.md)。
+
+## 经营知识库
+
+### 从教程开始
+
+1. [第一次经营沙盘](docs/strategy/tutorial.md)讲首页、每季度按钮顺序、交接、异常处理和离线练习。
+2. [订货会与竞拍会](docs/strategy/fairs.md)用算例演示广告顺位、市场接力、放弃和超时的影响，以及如何填写报价。
+3. [三张年报怎么填](docs/strategy/reporting.md)逐项讲解 43 个字段、税务差异与第六年核对结果。
+
+### 用全局数据做判断
+
+[全局数据与复算方法](docs/strategy/global.md)提供 1,709 张历史订单、125 个年度市场与产品组合、75 组资格统计和 6 次全场匿名汇总。指定年份及产品或市场标签，检索结果会列出历史订单数、均价、现款及双证要求。离线模拟可选用这批订单，默认仍用演示数据。
+
+```bash
+.venv/bin/python memory.py retrieve --year 5 --quarter 1 --phase 广告 --tags P3,本地,亚洲,国内 --limit 3
+```
+
+### 按经营问题查案例
+
+遇到具体问题可以直接问智能体，例如「第五年第三季交货后，为什么没有新增应收？先查历史案例，再核对本局，别重复交货。」旧局有一笔 427 万的应收并入同账期的 100 万，界面只显示合计 527 万。核对前后金额、合同状态和库存变化，就能判断是否真的漏记。
+
+| 要做的决策 | 先看哪份资料 |
+|---|---|
+| 第一年选产品、租厂、建线，比较得分和最差结果 | [四种开局与跨年还本](docs/strategy/opening.md) |
+| 核算物料、转产、紧急采购，查旧教材与实盘差异 | [参数对照与排产](docs/strategy/parameters.md) |
+| 选投放市场、看顺位、抢单失败后重新选单 | [广告、订货会与回款](docs/strategy/orders.md) |
+| 贷款未入账、贴现、季末现金不足、跨年三表不平 | [现金与报表排错](docs/strategy/finance.md) |
+| 从第五年六单履约到第六年七单 30 件，复算扩产及回款延迟 | [终局实战复盘与可运行排产示例](docs/strategy/endgame.md) |
+
+在项目根目录可离线检索。以下命令会同时列出相关规则、历史案例和待验证经验。
+
+```bash
+.venv/bin/python memory.py retrieve --year 5 --quarter 3 --phase 交货 --tags 应收,合并 --include-candidates --limit 5
+.venv/bin/python memory.py retrieve --year 6 --quarter 3 --phase 排产 --tags 扩产,回款,自动线 --include-candidates --limit 5
+```
+
+初始版本收录 **76 条结构化经验**，其中 23 条默认参与检索，53 条保留为候选。去掉 `--include-candidates` 可隐藏候选条目。历史案例独立展示，原事件编号仅供追溯。使用前核对本局规则、现金、交期和可用操作。原始对局流水与账户资料不随仓库分发。
 
 ## 亮点：自学习记忆闭环
 
@@ -182,9 +219,10 @@ python -m pytest -q
 ├── docs/
 │   ├── operations.md      # 接口、状态机、报表与季末保护
 │   ├── simulation.md      # 离线模拟说明
+│   ├── strategy/          # 历史案例、策略手册与检索索引
 │   ├── self_learning.md   # 自学习协议
 │   └── rules_map.json     # 硬规则索引（供 memory.py retrieve 使用）
-├── memory/                # 自学习记忆（默认目录，可删可重建）
+├── memory/                # 自学习记忆（经验与流水需备份，卡片和手册可重建）
 │   ├── lessons.json
 │   ├── episodes.jsonl
 │   ├── memory_card.md

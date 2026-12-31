@@ -29,13 +29,14 @@
     {
       "title": "报表零错误优先级高于名次",
       "trigger": "每年末填写报表",
-      "action": "先试算并确认资产=负债+权益，再正式提交；提交后回读 ops 确认 txbb 消失",
+      "action": "先核对资产总额与负债权益合计、当年费用及税额，正式提交后核实回执和 txbb 消失。",
       "avoid": "预览未平衡直接提交、重复提交、用未结账数据取数",
       "tags": [
         "报表",
         "扣分",
         "风控",
-        "结账"
+        "结账",
+        "txbb"
       ],
       "confidence": 0.95,
       "status": "active",
@@ -85,7 +86,9 @@
         "现金",
         "季末",
         "防破产",
-        "风控"
+        "风控",
+        "djjs",
+        "过季"
       ],
       "confidence": 0.95,
       "status": "active",
@@ -109,7 +112,8 @@
       "tags": [
         "研发",
         "产品",
-        "每季"
+        "每季",
+        "cpyf"
       ],
       "confidence": 0.95,
       "status": "active",
@@ -151,15 +155,43 @@
       "observations": 1
     },
     {
+      "id": "L000007",
+      "title": "比较低成本开局",
+      "trigger": "比较低成本开局",
+      "action": "用同一订单池、同一批种子比较中厂三条与四条手工线，再试关键单落空。",
+      "avoid": "只比平均分，忽略失单后的最低现金",
+      "tags": [
+        "开局",
+        "第一年",
+        "P3",
+        "手工线",
+        "强竞争"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000007",
+      "evidence": [
+        "旧模型强竞争下三线的下十分位优于四线，换订单池需重测"
+      ],
+      "citations": [
+        "docs/strategy/opening.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-28 13:05:55+0800",
+      "last_seen": "2026-12-28 16:17:34+0800"
+    },
+    {
       "title": "广告选单只用只读公开情报，不调用收费间谍",
       "trigger": "准备广告或订货会选单时",
-      "action": "用 GET /api/ops/order-fair-live 读取公开广告额、市场总额、提交时间与实时选单状态",
+      "action": "用 GET /api/ops/order-fair-live 核实当前轮次和可见订单。广告额、销售和时间只采用学生端已公开字段，缺项标为未知。",
       "avoid": "调用 /api/ops/spy；把页面初始快照当实时状态",
       "tags": [
         "广告",
         "选单",
         "情报",
-        "订货会"
+        "订货会",
+        "dhh",
+        "tfgg"
       ],
       "confidence": 0.95,
       "status": "active",
@@ -184,7 +216,8 @@
         "选单",
         "订单",
         "违约",
-        "订货会"
+        "订货会",
+        "dhh"
       ],
       "confidence": 0.92,
       "status": "active",
@@ -226,6 +259,33 @@
       "observations": 1
     },
     {
+      "id": "L000011",
+      "title": "提交看业务回执和状态变化",
+      "trigger": "实盘提交前后",
+      "action": "保存动作前状态，核对单次提交回执、余额与相关合同或报表。",
+      "avoid": "把离线测试通过当成实盘已办妥",
+      "tags": [
+        "操作",
+        "回执",
+        "选单",
+        "贷款",
+        "报表"
+      ],
+      "confidence": 0.8,
+      "status": "active",
+      "source": "历史经验 L000011",
+      "evidence": [
+        "历史错误页与试算记录不能证明入账"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-28 13:05:55+0800",
+      "last_seen": "2026-12-28 13:05:55+0800"
+    },
+    {
       "title": "订购原料与生产按 BOM 和到货前置期倒推",
       "trigger": "安排采购、开工与订单交期时",
       "action": "R1/R2 提前1季、R3/R4提前2季。先锁已签订单和复合产品半成品；跨年预产单独验算失单风险，未签收入不入预算。",
@@ -234,7 +294,9 @@
         "原料",
         "生产",
         "交期",
-        "BOM"
+        "BOM",
+        "ddyl",
+        "备料"
       ],
       "confidence": 0.9,
       "status": "active",
@@ -251,6 +313,190 @@
       "observations": 1
     },
     {
+      "id": "L000013",
+      "title": "选择贷款期限",
+      "trigger": "选择贷款期限",
+      "action": "按年初还本后、续贷前测最低余额，再试提前一季过桥及无法续贷两种情况。",
+      "avoid": "用还本后才开放的贷款支付本金",
+      "tags": [
+        "长贷",
+        "过桥",
+        "还本",
+        "跨年"
+      ],
+      "confidence": 0.75,
+      "status": "candidate",
+      "source": "历史经验 L000013 · 原局 E000002",
+      "evidence": [
+        "离线比较不同融资时点"
+      ],
+      "citations": [
+        "docs/strategy/opening.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-28 13:31:07+0800",
+      "last_seen": "2026-12-28 13:31:07+0800"
+    },
+    {
+      "id": "L000014",
+      "title": "终局投资有多个选择",
+      "trigger": "终局投资有多个选择",
+      "action": "比较保留旧线、卖线腾槽、补研与买厂组合，按实际建成季扣维护和卖线损失。",
+      "avoid": "将未完工产线计分或把免首年折旧当免维护",
+      "tags": [
+        "第六年",
+        "终局",
+        "柔性线",
+        "折旧",
+        "冲分"
+      ],
+      "confidence": 0.8,
+      "status": "candidate",
+      "source": "历史经验 L000014 · 原局 E000002",
+      "evidence": [
+        "历史终局模拟，需复核当年计分"
+      ],
+      "citations": [
+        "docs/strategy/opening.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-28 13:31:07+0800",
+      "last_seen": "2026-12-28 13:31:07+0800"
+    },
+    {
+      "id": "L000015",
+      "title": "开季后看不到厂房或研发",
+      "trigger": "开季后看不到厂房或研发",
+      "action": "先核对到货付款与窗口，再查更新原料后的建线权限、更新应收后的研发权限。",
+      "avoid": "为了看后续菜单提前执行不可撤销动作",
+      "tags": [
+        "开季",
+        "解锁",
+        "gxyl",
+        "gxysk",
+        "cpyf",
+        "djks"
+      ],
+      "confidence": 0.8,
+      "status": "candidate",
+      "source": "历史经验 L000015 · 原局 E000005",
+      "evidence": [
+        "首年先出现更新原料，再出现厂房，更新应收后才可研发"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/strategy/parameters.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-28 13:35:26+0800",
+      "last_seen": "2026-12-28 13:35:26+0800"
+    },
+    {
+      "title": "第一年优先把现金投向可计分资产",
+      "trigger": "第一年开局与厂房/产线规划",
+      "action": "在现金安全的前提下，优先投入产品研发、产线和已准入市场；保留足够现金覆盖季末管理费与维护费",
+      "avoid": "第一年盲目扩产导致季末现金不足",
+      "tags": [
+        "第一年",
+        "厂房",
+        "产线",
+        "研发",
+        "现金"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md",
+        "docs/simulation.md"
+      ],
+      "id": "L000016",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "id": "L000017",
+      "title": "计分投资要扣除闲置资金成本",
+      "trigger": "借款后还有大量闲钱",
+      "action": "先留足本息和到料费用，再比较少借与把资金投向能按期建成的设备，计算净得分。",
+      "avoid": "只看现金或把未完成资格计分",
+      "tags": [
+        "资产",
+        "贷款",
+        "潜力",
+        "权益",
+        "计分"
+      ],
+      "confidence": 0.8,
+      "status": "candidate",
+      "source": "历史经验 L000017 · 原局 E000007",
+      "evidence": [
+        "历史首年现金595，权益435，潜力46"
+      ],
+      "citations": [
+        "docs/strategy/opening.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-28 13:52:34+0800",
+      "last_seen": "2026-12-28 13:52:34+0800"
+    },
+    {
+      "id": "L000018",
+      "title": "同交期合同按还本前实收排序",
+      "trigger": "同一交期只能提前交一张",
+      "action": "逐单试算最早交季及实际到账节点，在全能履约时优先增加还本前实收。",
+      "avoid": "只按总价从高到低交货",
+      "tags": [
+        "交货",
+        "回款",
+        "还本",
+        "账期",
+        "第三年"
+      ],
+      "confidence": 0.88,
+      "status": "active",
+      "source": "历史经验 L000018 · 原局 E000017",
+      "evidence": [
+        "两单各三件，先交账期一季的233可比先交255多收当年现金233"
+      ],
+      "citations": [
+        "docs/strategy/opening.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-28 16:17:34+0800",
+      "last_seen": "2026-12-28 16:17:34+0800"
+    },
+    {
+      "id": "L000019",
+      "title": "跨年备货尚无合同",
+      "trigger": "跨年备货尚无合同",
+      "action": "把不预产、单品和混合预产放在同一现金表中，移除关键单并延后回款。",
+      "avoid": "把在制品价值算作可用现金",
+      "tags": [
+        "预产",
+        "跨年",
+        "失单",
+        "库存"
+      ],
+      "confidence": 0.66,
+      "status": "candidate",
+      "source": "历史经验 L000019 · 原局 E000017",
+      "evidence": [
+        "历史推演丢失早款后季末可能转负"
+      ],
+      "citations": [
+        "docs/strategy/opening.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-28 16:17:34+0800",
+      "last_seen": "2026-12-28 16:17:34+0800"
+    },
+    {
       "title": "复合产品与已签基础产品共用库存",
       "trigger": "同时经营P2和P5",
       "action": "先锁定已签P2交货量，再核算P5半成品、原料与加工季。紧急采购单列增量损失。",
@@ -261,7 +507,8 @@
         "研发",
         "采购",
         "排产",
-        "库存"
+        "库存",
+        "BOM"
       ],
       "confidence": 0.9,
       "status": "active",
@@ -278,13 +525,451 @@
       "observations": 1
     },
     {
+      "id": "L000021",
+      "title": "先验证模拟能否回放已有产线",
+      "trigger": "准备采纳离线最优方案",
+      "action": "先回放一季真实的转产、跨年在制、研发与贷款顺序，再比较柔性线与手工线。",
+      "avoid": "把缺少某种设备组合的搜索结果称作全局最优",
+      "tags": [
+        "模拟",
+        "柔性线",
+        "验证",
+        "转产"
+      ],
+      "confidence": 0.86,
+      "status": "active",
+      "source": "历史经验 L000021 · 原局 E000017",
+      "evidence": [
+        "原模拟候选没有覆盖所有开局组合"
+      ],
+      "citations": [
+        "docs/strategy/opening.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-28 16:17:34+0800",
+      "last_seen": "2026-12-28 16:17:34+0800"
+    },
+    {
+      "id": "L000022",
+      "title": "扩产后次年还要备料",
+      "trigger": "扩产后次年还要备料",
+      "action": "把测算延至次年第二季收款前，同时测试丢单和无法融资，必要时取消未承诺设备。",
+      "avoid": "只留第一季末余额",
+      "tags": [
+        "扩产",
+        "还本",
+        "失单",
+        "现金",
+        "跨年"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000022 · 原局 E000018",
+      "evidence": [
+        "历史失单模拟增加次季预留后最低现金由6回升到38"
+      ],
+      "citations": [
+        "docs/strategy/opening.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 15:29:14+0800",
+      "last_seen": "2026-12-30 15:29:14+0800"
+    },
+    {
+      "id": "L000023",
+      "title": "申请后没有新借据",
+      "trigger": "申请后没有新借据",
+      "action": "按零入账重算，核对现金、唯一新增借据、期限与授信。未查清不重发。",
+      "avoid": "把申请额度记成现金流入",
+      "tags": [
+        "贷款",
+        "短贷",
+        "授信",
+        "未入账",
+        "核账"
+      ],
+      "confidence": 0.68,
+      "status": "candidate",
+      "source": "历史经验 L000023 · 原局 E000056",
+      "evidence": [
+        "额度1112，申请350后现金仍269，后贴现200净收180"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 15:47:11+0800",
+      "last_seen": "2026-12-30 15:47:11+0800"
+    },
+    {
+      "id": "L000024",
+      "title": "合计到期借据",
+      "trigger": "合计到期借据",
+      "action": "先按类型和付息时点分组，再用本局利率和取整规则核息。申请前查最低金额和合并授信。",
+      "avoid": "逐笔过早舍入或一律凑整十",
+      "tags": [
+        "贷款",
+        "利息",
+        "长贷",
+        "短贷",
+        "取整"
+      ],
+      "confidence": 0.85,
+      "status": "candidate",
+      "source": "历史经验 L000024 · 原局 E000057",
+      "evidence": [
+        "旧局两笔长贷254和224合计扣息48"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 18:25:49+0800",
+      "last_seen": "2026-12-30 18:25:49+0800"
+    },
+    {
+      "id": "L000025",
+      "title": "第四年先测失单和融资落空",
+      "trigger": "年初还本后预算紧张",
+      "action": "先测零单停产、无新贷、不可贴现与旧款晚到，再测单拿和组合，分别核对在制品能否入库。",
+      "avoid": "只测顺利拿齐目标单",
+      "tags": [
+        "第四年",
+        "零单",
+        "贴现",
+        "压力测试",
+        "资金缺口"
+      ],
+      "confidence": 0.86,
+      "status": "active",
+      "source": "历史经验 L000025 · 原局 E000058",
+      "evidence": [
+        "历史广告20的压力分支中零单与内部底线仍差50"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 2,
+      "created_at": "2026-12-30 19:41:18+0800",
+      "last_seen": "2026-12-30 23:35:20+0800"
+    },
+    {
+      "id": "L000026",
+      "title": "公告和公司期间不一致",
+      "trigger": "公告和公司期间不一致",
+      "action": "核对学生端最新公告的发布时间、资料实际生成日期和报表年度。缺项标未知。",
+      "avoid": "把公告发布日期当成全部数据的更新时间",
+      "tags": [
+        "公告",
+        "阶段",
+        "报表"
+      ],
+      "confidence": 0.92,
+      "status": "candidate",
+      "source": "历史经验 L000026 · 原局 E000059",
+      "evidence": [
+        "同一公告可能含不同生成时点的资料"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 19:59:50+0800",
+      "last_seen": "2026-12-30 19:59:50+0800"
+    },
+    {
+      "id": "L000027",
+      "title": "投放前刷新公告并核准阶段",
+      "trigger": "决定投放前",
+      "action": "在投放和选单等依赖公开信息的节点刷新公告，核实阶段与数据覆盖后列备选。",
+      "avoid": "以旧的同场数量决定当前投放",
+      "tags": [
+        "广告",
+        "公告",
+        "第四年",
+        "情报"
+      ],
+      "confidence": 0.94,
+      "status": "active",
+      "source": "历史经验 L000027 · 原局 E000060",
+      "evidence": [
+        "历史公告发布时间与实际数据时点有差异"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 20:06:15+0800",
+      "last_seen": "2026-12-30 20:06:15+0800"
+    },
+    {
+      "id": "L000028",
+      "title": "组合订单先逐张验证单独成交",
+      "trigger": "准备接组合中的第一张单",
+      "action": "分别验算每张单独成交、两单组合、首批未入库与贴现失败。成交后锁定资源再排下一单。",
+      "avoid": "靠下一张尚未签下的订单拯救首单",
+      "tags": [
+        "订货会",
+        "选单",
+        "抢单",
+        "单拿",
+        "失单"
+      ],
+      "confidence": 0.87,
+      "status": "active",
+      "source": "历史经验 L000028 · 原局 E000060",
+      "evidence": [
+        "历史第四年单独成交和组合的现金低点不同"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 20:06:15+0800",
+      "last_seen": "2026-12-30 20:06:15+0800"
+    },
+    {
+      "id": "L000029",
+      "title": "换市场先核订单池，再计算净备料",
+      "trigger": "准备切换下年目标市场",
+      "action": "先验证下一年有可接订单，再扣库存和在途。若首季投产，上年第三季查长料、第四季查短料。",
+      "avoid": "凭上一年热销品直接订下年材料",
+      "tags": [
+        "第五年",
+        "市场",
+        "备料",
+        "跨年",
+        "R3",
+        "R4"
+      ],
+      "confidence": 0.85,
+      "status": "active",
+      "source": "历史经验 L000029 · 原局 E000060",
+      "evidence": [
+        "旧局第五年部分已准入市场无对应产品订单"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 20:06:15+0800",
+      "last_seen": "2026-12-30 20:06:15+0800"
+    },
+    {
+      "id": "L000030",
+      "title": "手工线争取次年早交单",
+      "trigger": "手工线争取次年早交单",
+      "action": "从整单交期倒推跨年开工。若第四季要开工，第二季就查长料缺口，第三季查短料。",
+      "avoid": "把次年初开工当作次年初可交",
+      "tags": [
+        "第五年",
+        "P3",
+        "手工线",
+        "预产",
+        "交期"
+      ],
+      "confidence": 0.62,
+      "status": "candidate",
+      "source": "历史经验 L000030 · 原局 E000061",
+      "evidence": [
+        "旧订单池两条手工线预产后可交候选从2张增至6张"
+      ],
+      "citations": [
+        "docs/strategy/opening.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 20:20:27+0800",
+      "last_seen": "2026-12-30 20:20:27+0800"
+    },
+    {
+      "id": "L000031",
+      "title": "估计某市场竞争强度",
+      "trigger": "估计某市场竞争强度",
+      "action": "只用学生端公开且同阶段的资料，按产品与市场资格筛选，再查现货与可交产能。缺失项保留未知。",
+      "avoid": "把全部在营企业视为同一产品的竞争者",
+      "tags": [
+        "广告",
+        "准入",
+        "资格",
+        "竞争",
+        "订单"
+      ],
+      "confidence": 0.67,
+      "status": "candidate",
+      "source": "历史经验 L000031 · 原局 E000062",
+      "evidence": [
+        "历史不同产品可参与的企业数差别明显"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 2,
+      "created_at": "2026-12-30 20:29:50+0800",
+      "last_seen": "2026-12-30 23:35:20+0800"
+    },
+    {
+      "id": "L000032",
+      "title": "广告额相近时判断顺位",
+      "trigger": "广告额相近时判断顺位",
+      "action": "核实资格、市场总额和历史销售的同分规则。公开信息不足时同时准备先选与后选方案。",
+      "avoid": "用现金或企业总分直接判定顺位",
+      "tags": [
+        "广告",
+        "ISO",
+        "同分",
+        "顺位"
+      ],
+      "confidence": 0.63,
+      "status": "candidate",
+      "source": "历史经验 L000032 · 原局 E000063",
+      "evidence": [
+        "认证缺口和历史销售影响的环节不同"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 20:34:09+0800",
+      "last_seen": "2026-12-30 20:34:09+0800"
+    },
+    {
+      "id": "L000033",
+      "title": "比较追分路线",
+      "trigger": "比较追分路线",
+      "action": "先倒算目标分需要的权益与潜力，再计入买厂、设备、补研的增量费用与完成时间。",
+      "avoid": "按当前权益给所有未来潜力估值",
+      "tags": [
+        "冲分",
+        "潜力",
+        "权益",
+        "排名"
+      ],
+      "confidence": 0.66,
+      "status": "candidate",
+      "source": "历史经验 L000033 · 原局 E000064",
+      "evidence": [
+        "历史差距测算需同时更新权益"
+      ],
+      "citations": [
+        "docs/strategy/opening.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 20:38:26+0800",
+      "last_seen": "2026-12-30 20:38:26+0800"
+    },
+    {
+      "id": "L000034",
+      "title": "账面现金高但本息密集到期",
+      "trigger": "账面现金高但本息密集到期",
+      "action": "按每张借据的到期窗口对齐合同可交季、实际回款季和可贴现净额。",
+      "avoid": "拿全年合同总价覆盖眼前到期款",
+      "tags": [
+        "短贷",
+        "长贷",
+        "偿债",
+        "贴现"
+      ],
+      "confidence": 0.8,
+      "status": "candidate",
+      "source": "历史经验 L000034 · 原局 E000076",
+      "evidence": [
+        "旧局早期应收与债务到期不同步"
+      ],
+      "citations": [
+        "docs/strategy/finance.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 21:51:52+0800",
+      "last_seen": "2026-12-30 21:51:52+0800"
+    },
+    {
+      "id": "L000035",
+      "title": "全部产能已排满",
+      "trigger": "全部产能已排满",
+      "action": "先核实本季还能否开工和到料，分别计算紧急买原料自制、直接买成品的交期和损失。",
+      "avoid": "窗口已关仍采用买料加工预算",
+      "tags": [
+        "生产窗口",
+        "柔性线",
+        "紧急采购",
+        "缺料"
+      ],
+      "confidence": 0.75,
+      "status": "candidate",
+      "source": "历史经验 L000035 · 原局 E000076",
+      "evidence": [
+        "历史零冗余排产中错过开工季后需改买成品"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/strategy/parameters.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 21:51:52+0800",
+      "last_seen": "2026-12-30 21:51:52+0800"
+    },
+    {
+      "id": "L000036",
+      "title": "负债高、权益低",
+      "trigger": "负债高、权益低",
+      "action": "先做履约、贴现、还本与年末权益表，再决定是否扩产。",
+      "avoid": "把借入资金当利润",
+      "tags": [
+        "高负债",
+        "权益",
+        "扩产",
+        "风控"
+      ],
+      "confidence": 0.8,
+      "status": "candidate",
+      "source": "历史经验 L000036 · 原局 E000076",
+      "evidence": [
+        "旧局扩产可能挤占还本现金"
+      ],
+      "citations": [
+        "docs/strategy/finance.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 21:51:52+0800",
+      "last_seen": "2026-12-30 21:51:52+0800"
+    },
+    {
+      "id": "L000037",
+      "title": "新对手进入同阶段",
+      "trigger": "新对手进入同阶段",
+      "action": "按公开资格重新核对目标产品是否真正遭遇新增竞争，再决定是否换格。",
+      "avoid": "看到强队进入就放弃所有市场",
+      "tags": [
+        "差异化",
+        "竞争",
+        "产品",
+        "广告"
+      ],
+      "confidence": 0.75,
+      "status": "candidate",
+      "source": "历史经验 L000037 · 原局 E000078",
+      "evidence": [
+        "具备市场资格未必具备产品资格"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 22:05:01+0800",
+      "last_seen": "2026-12-30 22:05:01+0800"
+    },
+    {
       "title": "剩余1季生产周期必须按本期开工下期完工排交货",
       "trigger": "Q3到期订单且Q2无kssc、线空闲",
       "action": "先用库存和紧急采购满足到期单，本期开工只排下期到期单",
       "avoid": "把本期开工算作本期可交",
       "tags": [
         "生产周期",
-        "紧急采购"
+        "紧急采购",
+        "kssc",
+        "交货"
       ],
       "confidence": 0.9,
       "status": "active",
@@ -301,13 +986,41 @@
       "observations": 1
     },
     {
+      "id": "L000039",
+      "title": "已错过一季开工窗口",
+      "trigger": "已错过一季开工窗口",
+      "action": "重排可交数量和紧急采购现金，连同原有在途付款及跨年本息一起算。",
+      "avoid": "把紧急采购只计作利润损失",
+      "tags": [
+        "紧急采购",
+        "违约",
+        "跨年",
+        "现金"
+      ],
+      "confidence": 0.85,
+      "status": "candidate",
+      "source": "历史经验 L000039 · 原局 E000080",
+      "evidence": [
+        "旧价三件P3和一件P2紧急购入共需450"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/strategy/parameters.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 22:13:53+0800",
+      "last_seen": "2026-12-30 22:13:53+0800"
+    },
+    {
       "title": "原料到货付款gxyl必须计入救援现金表",
       "trigger": "有在途原料且当前季度/下季度需gxyl入库",
       "action": "先扣到货付款再算短贷需求和安全垫；不能用只扣紧急采购的现金表",
       "avoid": "漏算gxyl付款导致高估安全垫50-80W",
       "tags": [
         "现金",
-        "gxyl"
+        "gxyl",
+        "在途",
+        "到料"
       ],
       "confidence": 0.95,
       "status": "active",
@@ -324,13 +1037,67 @@
       "observations": 1
     },
     {
-      "title": "Q4卖线必须赶在gxysk之前，错过窗口平台判非法",
-      "trigger": "Q4需要卖线补充现金但已执行gxysk/交单",
-      "action": "有卖线需求时在Q4 gxyl后、gxysk前完成卖线决策",
+      "id": "L000041",
+      "title": "过桥资金确认到账后",
+      "trigger": "过桥资金确认到账后",
+      "action": "再扣下一年税息、租金、广告与管理，比较保留全部设备和卖闲线后的现金与履约。",
+      "avoid": "本季转正就立即扩产",
+      "tags": [
+        "短贷",
+        "卖线",
+        "过桥",
+        "产能"
+      ],
+      "confidence": 0.85,
+      "status": "candidate",
+      "source": "历史经验 L000041 · 原局 E000081",
+      "evidence": [
+        "历史过桥后仍存在次年初断流情景"
+      ],
+      "citations": [
+        "docs/strategy/finance.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 22:25:43+0800",
+      "last_seen": "2026-12-30 22:25:43+0800"
+    },
+    {
+      "id": "L000042",
+      "title": "接口收到成功状态码但业务结果不明",
+      "trigger": "接口收到成功状态码但业务结果不明",
+      "action": "分别核实业务回执、对应借据及现金变化，保留待核账状态并暂停。",
+      "avoid": "仅凭状态码认定放款或换渠道重发",
+      "tags": [
+        "短贷",
+        "贷款",
+        "错误页",
+        "回执"
+      ],
+      "confidence": 0.9,
+      "status": "candidate",
+      "source": "历史经验 L000042 · 原局 E000082",
+      "evidence": [
+        "历史申请曾返回正常状态码和错误页"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 22:51:18+0800",
+      "last_seen": "2026-12-30 22:51:18+0800"
+    },
+    {
+      "title": "第四季卖线前先核实可用窗口",
+      "trigger": "第四季需要出售生产线且尚未更新应收",
+      "action": "历史上更新应收后卖线窗口曾关闭。到料后先核实 csscx、履约能力和卖线损失，再决定是否推进应收。",
       "avoid": "把卖线放在交单/贴现/卖余料之后",
       "tags": [
         "卖线窗口",
-        "状态机"
+        "状态机",
+        "csscx",
+        "卖线",
+        "Q4"
       ],
       "confidence": 0.95,
       "status": "active",
@@ -347,9 +1114,618 @@
       "observations": 1
     },
     {
-      "title": "经营按平台窗口推进，不等待对手；仅在广告/选单等依赖对手时刷新最新全班数据",
+      "id": "L000044",
+      "title": "跨年预览损益归零",
+      "trigger": "跨年预览损益归零",
+      "action": "从第四季快照、正式台账和本企业当年系统列恢复损益，逐字段核对后再决定提交途径。",
+      "avoid": "用留存硬凑平衡",
+      "tags": [
+        "报表",
+        "跨年",
+        "清零",
+        "txbb",
+        "差额"
+      ],
+      "confidence": 0.9,
+      "status": "candidate",
+      "source": "历史经验 L000044 · 原局 E000083",
+      "evidence": [
+        "历史预览曾出现51的差额，核对当年系统列后解决"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 22:56:02+0800",
+      "last_seen": "2026-12-30 22:56:02+0800"
+    },
+    {
+      "id": "L000045",
+      "title": "授信耗尽且未来有缺口",
+      "trigger": "授信耗尽且未来有缺口",
+      "action": "先停可撤销支出，列最早缺口时点、金额及可行处置。仍无法覆盖时提前向课程负责人说明。",
+      "avoid": "把未获确认的展期或支持计入预算",
+      "tags": [
+        "授信",
+        "断流",
+        "破产",
+        "到期"
+      ],
+      "confidence": 0.85,
+      "status": "candidate",
+      "source": "历史经验 L000045 · 原局 E000084",
+      "evidence": [
+        "旧局出现年初付息后余量不足的风险"
+      ],
+      "citations": [
+        "docs/strategy/finance.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 23:26:08+0800",
+      "last_seen": "2026-12-30 23:26:08+0800"
+    },
+    {
+      "id": "L000046",
+      "title": "选单编号和交货标识不同",
+      "trigger": "选单编号和交货标识不同",
+      "action": "从可交合同查订单记录标识，核对产品、数量和交期，再验证库存与应收变化。",
+      "avoid": "直接用订单模板编号交货",
+      "tags": [
+        "交货",
+        "合同",
+        "订单编号",
+        "核验"
+      ],
+      "confidence": 0.8,
+      "status": "candidate",
+      "source": "历史经验 L000046 · 原局 E000084",
+      "evidence": [
+        "历史合同记录与配置订单使用不同标识"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/strategy/parameters.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 23:26:08+0800",
+      "last_seen": "2026-12-30 23:26:08+0800"
+    },
+    {
+      "id": "L000047",
+      "title": "查询比赛公告",
+      "trigger": "查询比赛公告",
+      "action": "只看当前学生端获准查看的公告，按实际期间核对，提炼公开汇总信息。",
+      "avoid": "将原始附件、账号或个人信息放入共享记忆",
+      "tags": [
+        "公告",
+        "学生端",
+        "资料"
+      ],
+      "confidence": 0.85,
+      "status": "candidate",
+      "source": "历史经验 L000047 · 原局 E000085",
+      "evidence": [
+        "旧局公告提供阶段性经营资料"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 23:29:17+0800",
+      "last_seen": "2026-12-30 23:29:17+0800"
+    },
+    {
+      "id": "L000048",
+      "title": "库存已入库且回款可能晚一季",
+      "trigger": "库存已入库且回款可能晚一季",
+      "action": "比较小额多贴现以提前开工和延后交货两案，统一现金底线再比较全年净收入。",
+      "avoid": "只选贴息最少的方案",
+      "tags": [
+        "贴现",
+        "提前交货",
+        "P2",
+        "现金"
+      ],
+      "confidence": 0.62,
+      "status": "candidate",
+      "source": "历史经验 L000048 · 原局 E000087",
+      "evidence": [
+        "历史第四年离线推演中交付时点改变了232的到账年度"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 23:35:20+0800",
+      "last_seen": "2026-12-30 23:35:20+0800"
+    },
+    {
+      "id": "L000051",
+      "title": "人工办理的短贷只做测算和核账",
+      "trigger": "本轮短贷由用户本人办理",
+      "action": "若本轮明确要求本人办理，智能体只测算缺口和最迟窗口，办理后核实新借据和现金。",
+      "avoid": "代办、重复申请或继承历史授权",
+      "tags": [
+        "短贷",
+        "授权",
+        "手动",
+        "核账"
+      ],
+      "confidence": 0.95,
+      "status": "active",
+      "source": "历史经验 L000051 · 原局 E000093",
+      "evidence": [
+        "旧局曾按人工分工办理，当前分工需另行确认"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 23:53:03+0800",
+      "last_seen": "2026-12-30 23:53:03+0800"
+    },
+    {
+      "id": "L000052",
+      "title": "为下一年建柔性线",
+      "trigger": "为下一年建柔性线",
+      "action": "分开测试在制品能否入库、回款晚一季、次年无单、不能续贷与还本。比较压力下增量毛利。",
+      "avoid": "按好年景一次扩满",
+      "tags": [
+        "第四年",
+        "扩产",
+        "失单",
+        "偿债"
+      ],
+      "confidence": 0.66,
+      "status": "candidate",
+      "source": "历史经验 L000052 · 原局 E000093",
+      "evidence": [
+        "历史方案的结论依赖次年融资和备料档位"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-30 23:53:03+0800",
+      "last_seen": "2026-12-30 23:53:03+0800"
+    },
+    {
+      "id": "L000053",
+      "title": "用公开信息判断供给",
+      "trigger": "用公开信息判断供给",
+      "action": "区分实际已扣总广告、未知的分格投放及可能完工的供给。",
+      "avoid": "把推测的投放分布或未入库数量当实绩",
+      "tags": [
+        "广告",
+        "在制品",
+        "竞争"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000053 · 原局 E000094",
+      "evidence": [
+        "历史零剩余工期与确认入库有时间差"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 00:08:05+0800",
+      "last_seen": "2026-12-31 00:08:05+0800"
+    },
+    {
+      "id": "L000054",
+      "title": "判断同市场竞争方向",
+      "trigger": "判断同市场竞争方向",
+      "action": "同分比较用本场指定的市场销售口径，判断选单偏好时再区分产品、数量和账期。",
+      "avoid": "把市场总销售都归到目标产品",
+      "tags": [
+        "销售",
+        "顺位",
+        "账期",
+        "竞争"
+      ],
+      "confidence": 0.62,
+      "status": "candidate",
+      "source": "历史经验 L000054 · 原局 E000095",
+      "evidence": [
+        "一个市场可同时包含多个产品销售"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 00:13:28+0800",
+      "last_seen": "2026-12-31 00:13:28+0800"
+    },
+    {
+      "id": "L000055",
+      "title": "广告后首次到料前",
+      "trigger": "广告后首次到料前",
+      "action": "用扣款后的真实余额重建起点，逐项核对利息、本金、旧应收和在途。",
+      "avoid": "重复扣还本或提前加回旧应收",
+      "tags": [
+        "第四年",
+        "广告",
+        "还本",
+        "到货"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000055 · 原局 E000096",
+      "evidence": [
+        "历史现金615扣20、40和400后只余155"
+      ],
+      "citations": [
+        "docs/strategy/finance.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 08:44:04+0800",
+      "last_seen": "2026-12-31 08:44:04+0800"
+    },
+    {
+      "id": "L000056",
+      "title": "模拟谁先选走候选单",
+      "trigger": "模拟谁先选走候选单",
+      "action": "用当年真实可用订单及公开资格约束候选，按多种顺位和库存入库情形复算。",
+      "avoid": "按演示订单或一条固定序列预测成交",
+      "tags": [
+        "订货会",
+        "模拟",
+        "顺位",
+        "订单池"
+      ],
+      "confidence": 0.8,
+      "status": "candidate",
+      "source": "历史经验 L000056 · 原局 E000097",
+      "evidence": [
+        "历史广告模拟中存在多种可行顺位"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 08:56:45+0800",
+      "last_seen": "2026-12-31 08:56:45+0800"
+    },
+    {
+      "id": "L000057",
+      "title": "同时开放多个市场",
+      "trigger": "同时开放多个市场",
+      "action": "按实时轮次行动，首选被抢则查备选。每次成交先核合同并扣除已占资源。",
+      "avoid": "在两个市场同时承诺同一产能",
+      "tags": [
+        "订货会",
+        "选单",
+        "轮次",
+        "合同"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000057 · 原局 E000099",
+      "evidence": [
+        "旧局两张单依次签下，合计401"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:08:32+0800",
+      "last_seen": "2026-12-31 09:08:32+0800"
+    },
+    {
+      "id": "L000058",
+      "title": "订货会结束尚未开季",
+      "trigger": "订货会结束尚未开季",
+      "action": "开季前查长贷窗口和额度，开季后重新确认实际入库及短贷窗口。",
+      "avoid": "假定开季前后融资种类相同",
+      "tags": [
+        "长贷",
+        "开季",
+        "短贷",
+        "cd",
+        "djks",
+        "dd"
+      ],
+      "confidence": 0.8,
+      "status": "candidate",
+      "source": "历史经验 L000058 · 原局 E000100",
+      "evidence": [
+        "旧局长贷与开季同时开放，短贷尚未开放"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:16:30+0800",
+      "last_seen": "2026-12-31 09:16:30+0800"
+    },
+    {
+      "id": "L000059",
+      "title": "多家公司所处季度不同",
+      "trigger": "多家公司所处季度不同",
+      "action": "对照权益的结账年度与潜力的计算时点，区分在营、同阶段与全场排名。",
+      "avoid": "直接用跨阶段总分差判断终局",
+      "tags": [
+        "排名",
+        "混合季度",
+        "权益",
+        "潜力"
+      ],
+      "confidence": 0.8,
+      "status": "candidate",
+      "source": "历史经验 L000059 · 原局 E000101",
+      "evidence": [
+        "历史经营中权益与潜力有时点差"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:21:29+0800",
+      "last_seen": "2026-12-31 09:21:29+0800"
+    },
+    {
+      "id": "L000060",
+      "title": "申请成功后入口仍在",
+      "trigger": "申请成功后入口仍在",
+      "action": "查现金净增、唯一新增借据、额度和回执，任何异常均暂停再申请。",
+      "avoid": "把窗口仍开放当成未放款",
+      "tags": [
+        "长贷",
+        "重复申请",
+        "cd",
+        "核账",
+        "第四年"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000060 · 原局 E000102",
+      "evidence": [
+        "现金155增至685，新增三年借据530，入口仍开"
+      ],
+      "citations": [
+        "docs/strategy/finance.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:26:31+0800",
+      "last_seen": "2026-12-31 09:26:31+0800"
+    },
+    {
+      "id": "L000061",
+      "title": "分批到货且尚未收款",
+      "trigger": "分批到货且尚未收款",
+      "action": "先算停产时广告上限，另列满产加工与延迟回款的现金低点。",
+      "avoid": "把停产预算当满产可用余额",
+      "tags": [
+        "第五年",
+        "广告",
+        "零单",
+        "到料"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000061 · 原局 E000132",
+      "evidence": [
+        "历史起点580减利息53、在途190、租45、管理40、维护90、广告92后剩70"
+      ],
+      "citations": [
+        "docs/strategy/endgame.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:31:06+0800",
+      "last_seen": "2026-12-31 09:31:06+0800"
+    },
+    {
+      "id": "L000062",
+      "title": "融资额与设备档位联动",
+      "trigger": "融资额与设备档位联动",
+      "action": "对每个设备档分别重算贷款成本、丢最大单和不续贷后的现金，优先缩减未承诺扩产。",
+      "avoid": "照搬旧局的贷款金额",
+      "tags": [
+        "扩产",
+        "柔性线",
+        "失单",
+        "压力测试"
+      ],
+      "confidence": 0.8,
+      "status": "candidate",
+      "source": "历史经验 L000062 · 原局 E000133",
+      "evidence": [
+        "两柔线历史模型基线200次均存活，但失单压力下有94次断流"
+      ],
+      "citations": [
+        "docs/strategy/finance.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:31:12+0800",
+      "last_seen": "2026-12-31 09:31:12+0800"
+    },
+    {
+      "id": "L000063",
+      "title": "决定市场和产品投放",
+      "trigger": "决定市场和产品投放",
+      "action": "按本年真实订单表交叉过滤市场、产品、认证和交期，已确定无单的组合不投。",
+      "avoid": "按去年销量重复广告",
+      "tags": [
+        "第五年",
+        "广告",
+        "空市场",
+        "订单池"
+      ],
+      "confidence": 0.85,
+      "status": "candidate",
+      "source": "历史经验 L000063 · 原局 E000137",
+      "evidence": [
+        "旧局有已获准入但本年无对应订单的市场"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:37:23+0800",
+      "last_seen": "2026-12-31 09:37:23+0800"
+    },
+    {
+      "id": "L000064",
+      "title": "报告当前名次",
+      "trigger": "报告当前名次",
+      "action": "注明学生端公开数据时间、统计范围和已完赛数量，无法核实则标未知。",
+      "avoid": "用数分钟前的混合季度估计宣布终局",
+      "tags": [
+        "排名",
+        "时间",
+        "阶段",
+        "口径"
+      ],
+      "confidence": 0.85,
+      "status": "candidate",
+      "source": "历史经验 L000064 · 原局 E000138",
+      "evidence": [
+        "旧局跨季时短时间内名次发生变化"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:38:00+0800",
+      "last_seen": "2026-12-31 09:38:00+0800"
+    },
+    {
+      "id": "L000065",
+      "title": "第三季先到料后收款",
+      "trigger": "第三季先到料后收款",
+      "action": "从第二季末倒推下一次回款前必须支付的原料、加工和缓冲，缺口先减额外备货。",
+      "avoid": "挤占合同所需材料",
+      "tags": [
+        "第五年",
+        "到料",
+        "加工",
+        "现金",
+        "满排"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000065 · 原局 E000139",
+      "evidence": [
+        "历史压力方案需到料100、加工40和缓冲50，合计190"
+      ],
+      "citations": [
+        "docs/strategy/endgame.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:46:19+0800",
+      "last_seen": "2026-12-31 09:46:19+0800"
+    },
+    {
+      "id": "L000066",
+      "title": "用应收覆盖确定缺口",
+      "trigger": "用应收覆盖确定缺口",
+      "action": "按分组费率向上取整贴息，反算足够的最小面额。实际到账后同步减少未来应收。",
+      "avoid": "用面额直接填净现金缺口",
+      "tags": [
+        "第五年",
+        "贴现",
+        "净额",
+        "缺口"
+      ],
+      "confidence": 0.6,
+      "status": "candidate",
+      "source": "历史经验 L000066 · 原局 E000140",
+      "evidence": [
+        "净补148需短档165或长档170，均按旧局费率"
+      ],
+      "citations": [
+        "docs/strategy/finance.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:49:38+0800",
+      "last_seen": "2026-12-31 09:49:38+0800"
+    },
+    {
+      "id": "L000067",
+      "title": "年初有两件成品可用",
+      "trigger": "年初有两件成品可用",
+      "action": "核实已入库后筛首季可提前交的现款小单，再测拿不到时的备料退路。",
+      "avoid": "把未选中的现款单提前计入生产预算",
+      "tags": [
+        "第五年",
+        "P2",
+        "首季",
+        "回款"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000067 · 原局 E000141",
+      "evidence": [
+        "旧局首批两件可用于缩短回款时间"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:50:55+0800",
+      "last_seen": "2026-12-31 09:50:55+0800"
+    },
+    {
+      "id": "L000068",
+      "title": "同一公告重复查阅",
+      "trigger": "同一公告重复查阅",
+      "action": "同时记录公告时间与数据实际生成时间，区分尚未观察到扣费与确定未投放。",
+      "avoid": "仅根据标题判断数据未变",
+      "tags": [
+        "公告",
+        "时间",
+        "广告"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000068 · 原局 E000142",
+      "evidence": [
+        "旧局同一公告不同时间的汇总内容曾变化"
+      ],
+      "citations": [
+        "docs/strategy/orders.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 09:54:39+0800",
+      "last_seen": "2026-12-31 09:54:39+0800"
+    },
+    {
+      "id": "L000069",
+      "title": "实时状态返回over",
+      "trigger": "实时状态返回over",
+      "action": "对照学生端订货会页面文字、当前操作和已签合同，区分等待开场与已经结束。",
+      "avoid": "只见over就放弃选单",
+      "tags": [
+        "订货会",
+        "over",
+        "未开始",
+        "选单"
+      ],
+      "confidence": 0.85,
+      "status": "candidate",
+      "source": "历史经验 L000069 · 原局 E000143",
+      "evidence": [
+        "旧局实时标记over时页面仍提示未开始"
+      ],
+      "citations": [
+        "docs/strategy/orders.md",
+        "docs/operations.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 10:03:49+0800",
+      "last_seen": "2026-12-31 10:03:49+0800"
+    },
+    {
+      "title": "按平台窗口推进，竞争信息按需刷新",
       "trigger": "用户询问是否等对手经营完再拉数据操作",
-      "action": "窗口开放即执行己方可控动作并回读；广告或选单前按需拉最新公告/实时情报；不要等待对手完成以免错过窗口",
+      "action": "在本轮授权范围内按开放窗口推进并回读。广告或选单前核对学生端公开信息，无需等待所有队伍进入同一季度。",
       "avoid": "被动等对手经营完再操作，或完全忽略对手情报",
       "tags": [
         "策略",
@@ -396,31 +1772,192 @@
       "observations": 1
     },
     {
-      "title": "第一年优先把现金投向可计分资产",
-      "trigger": "第一年开局与厂房/产线规划",
-      "action": "在现金安全的前提下，优先投入产品研发、产线和已准入市场；保留足够现金覆盖季末管理费与维护费",
-      "avoid": "第一年盲目扩产导致季末现金不足",
+      "id": "L000072",
+      "title": "比较补研和留钱",
+      "trigger": "比较补研和留钱",
+      "action": "分别估算完成季、实际研发费用、能新增的可交订单和净权益，按投资后潜力重算得分。",
+      "avoid": "只算潜力增分忽略费用",
       "tags": [
-        "第一年",
-        "厂房",
-        "产线",
+        "潜力",
+        "补研",
         "研发",
-        "现金"
+        "第五年",
+        "冲分"
       ],
-      "confidence": 0.9,
-      "status": "active",
-      "source": "",
+      "confidence": 0.85,
+      "status": "candidate",
+      "source": "历史经验 L000072 · 原局 E000146",
       "evidence": [
-        "通用离线模拟复盘"
+        "历史第五年两项研发完成，后续按当年权益复核"
       ],
       "citations": [
-        "docs/operations.md",
-        "docs/simulation.md"
+        "docs/strategy/opening.md",
+        "docs/strategy/endgame.md"
       ],
-      "id": "L000016",
-      "created_at": "2026-01-01 00:00:00+0800",
-      "last_seen": "2026-01-01 00:00:00+0800",
-      "observations": 1
+      "observations": 1,
+      "created_at": "2026-12-31 10:21:34+0800",
+      "last_seen": "2026-12-31 10:21:34+0800"
+    },
+    {
+      "id": "L000073",
+      "title": "年末考虑额外生产",
+      "trigger": "年末考虑额外生产",
+      "action": "分别测本年尾款晚收和来年没有新收款，锁定已签用料后才给预产分配原料。",
+      "avoid": "把两类收入同时视为确定",
+      "tags": [
+        "跨年",
+        "预产",
+        "回款",
+        "失单"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000073 · 原局 E000147",
+      "evidence": [
+        "第26篇曾按滚动库存修正跨年采购量"
+      ],
+      "citations": [
+        "docs/strategy/endgame.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 10:32:30+0800",
+      "last_seen": "2026-12-31 10:32:30+0800"
+    },
+    {
+      "id": "L000074",
+      "title": "交货后查不到独立应收",
+      "trigger": "交货后查不到独立应收",
+      "action": "对比同账期金额增量、合同状态、库存与销售变化。差异未解前不重发。",
+      "avoid": "仅按新增行数认定交货失败",
+      "tags": [
+        "应收",
+        "合并",
+        "交货",
+        "核账",
+        "账期",
+        "第五年"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000074 · 原局 E000170",
+      "evidence": [
+        "原应收100与新增427合并显示527"
+      ],
+      "citations": [
+        "docs/strategy/endgame.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 10:40:07+0800",
+      "last_seen": "2026-12-31 10:40:07+0800"
+    },
+    {
+      "id": "L000075",
+      "title": "税前利润相同但税额不符",
+      "trigger": "税前利润相同但税额不符",
+      "action": "核实本局以前年度可抵亏额、系统税额及当年费用，逐项对照43字段。",
+      "avoid": "把负留存直接当作全部可抵亏额",
+      "tags": [
+        "报表",
+        "抵亏",
+        "税",
+        "留存",
+        "跨年",
+        "第五年"
+      ],
+      "confidence": 0.65,
+      "status": "candidate",
+      "source": "历史经验 L000075 · 原局 E000182",
+      "evidence": [
+        "历史税前313抵亏120后税48，直接按税前计算则为78"
+      ],
+      "citations": [
+        "docs/strategy/endgame.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 10:42:41+0800",
+      "last_seen": "2026-12-31 10:42:41+0800"
+    },
+    {
+      "id": "L000076",
+      "title": "广告前评估原有设备",
+      "trigger": "广告前评估原有设备",
+      "action": "用已确认预产量逐季累加可交件数，分别试旧应收延迟、设备延期和额外订单。",
+      "avoid": "沿用扩产前交货上限或假设所有新线准时",
+      "tags": [
+        "第六年",
+        "终局",
+        "预产",
+        "到料",
+        "排产"
+      ],
+      "confidence": 0.6,
+      "status": "candidate",
+      "source": "历史经验 L000076 · 原局 E000184",
+      "evidence": [
+        "原方案第二季末133不足第三季先付140"
+      ],
+      "citations": [
+        "docs/strategy/endgame.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 10:46:40+0800",
+      "last_seen": "2026-12-31 10:46:40+0800"
+    },
+    {
+      "id": "L000077",
+      "title": "走到赛制规定的最后一季",
+      "trigger": "走到赛制规定的最后一季",
+      "action": "先确认赛制停止点、已签合同、报表和本场排名口径。若止于第七年广告前，交表后停止。",
+      "avoid": "把新一年度入口当成继续投放的授权",
+      "tags": [
+        "第六年",
+        "终局",
+        "排名",
+        "第七年",
+        "停止",
+        "Q4"
+      ],
+      "confidence": 0.9,
+      "status": "candidate",
+      "source": "历史经验 L000077 · 原局 E000251",
+      "evidence": [
+        "历史六年共24季，最后一份报表43项核对一致"
+      ],
+      "citations": [
+        "docs/strategy/endgame.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-31 12:02:27+0800",
+      "last_seen": "2026-12-31 12:02:27+0800"
+    },
+    {
+      "id": "L000078",
+      "title": "自动线续投资金付清后仍要等完工",
+      "trigger": "自动线刚付完末笔投资",
+      "action": "首季首付、次季续投，第三季开工前再核实设备空闲与剩余工期。",
+      "avoid": "把投资已足当作当季已可开工",
+      "tags": [
+        "自动线",
+        "建线",
+        "续投",
+        "排产",
+        "第一年",
+        "xjscx",
+        "zjscx"
+      ],
+      "confidence": 0.85,
+      "status": "candidate",
+      "source": "历史经验 L000016 · 原局 E000006",
+      "evidence": [
+        "首季和次季各付50，第三季初才空闲"
+      ],
+      "citations": [
+        "docs/strategy/opening.md",
+        "docs/strategy/parameters.md"
+      ],
+      "observations": 1,
+      "created_at": "2026-12-28 13:37:49+0800",
+      "last_seen": "2026-12-28 13:37:49+0800"
     }
   ]
 }
