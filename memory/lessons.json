@@ -1,0 +1,426 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "title": "新轮开始先回读实时状态，不沿用历史快照",
+      "trigger": "重置后或每轮开局",
+      "action": "先 GET /api/state 与 /api/ops，核对年份、季度、现金、companyStatus 与 ops，再决定动作",
+      "avoid": "把归档轮次的现金、订单、资格当作当前状态",
+      "tags": [
+        "重置",
+        "状态",
+        "开局",
+        "操作"
+      ],
+      "confidence": 0.95,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000001",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "报表零错误优先级高于名次",
+      "trigger": "每年末填写报表",
+      "action": "先试算并确认资产=负债+权益，再正式提交；提交后回读 ops 确认 txbb 消失",
+      "avoid": "预览未平衡直接提交、重复提交、用未结账数据取数",
+      "tags": [
+        "报表",
+        "扣分",
+        "风控",
+        "结账"
+      ],
+      "confidence": 0.95,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000002",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "第四季度结束前保存当年流水与报表预览",
+      "trigger": "Q4 尚未执行当季结束时",
+      "action": "保存现金、费用、库存、在制品、应收、设备净值、贷款和订单快照；结账后再重新测算正式报表",
+      "avoid": "跨年后仅看新年度清零数据直接填上年报表",
+      "tags": [
+        "报表",
+        "结账",
+        "Q4",
+        "快照"
+      ],
+      "confidence": 0.92,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000003",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "季末先检查现金与预留，禁止盲目强制过季",
+      "trigger": "每次点当季结束前",
+      "action": "先 GET /api/analysis/end-quarter-costs 与 dry_run，检查 safeToSubmit、risks、requiredCash；缺口未解释前不结束",
+      "avoid": "把 sufficient 当作完整安全检查；现金不足时强行 force=true",
+      "tags": [
+        "现金",
+        "季末",
+        "防破产",
+        "风控"
+      ],
+      "confidence": 0.95,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000004",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "产品研发每季度都要续投",
+      "trigger": "研发尚未完成时进入新季度",
+      "action": "每季确认研发项目并调用产品研发，直到研发完成",
+      "avoid": "漏选导致研发暂停、误以为自动推进",
+      "tags": [
+        "研发",
+        "产品",
+        "每季"
+      ],
+      "confidence": 0.95,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000005",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "第一年没有订货会，不预支销售收入",
+      "trigger": "第1年做现金与广告预算时",
+      "action": "按初始现金安排厂房、产线、研发与市场/ISO；不把未取得订单的收入计入",
+      "avoid": "首年投放订货会广告或把预测订单当已实现收入",
+      "tags": [
+        "第一年",
+        "广告",
+        "选单",
+        "预算"
+      ],
+      "confidence": 0.95,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000006",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "广告选单只用只读公开情报，不调用收费间谍",
+      "trigger": "准备广告或订货会选单时",
+      "action": "用 GET /api/ops/order-fair-live 读取公开广告额、市场总额、提交时间与实时选单状态",
+      "avoid": "调用 /api/ops/spy；把页面初始快照当实时状态",
+      "tags": [
+        "广告",
+        "选单",
+        "情报",
+        "订货会"
+      ],
+      "confidence": 0.95,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000008",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "只接可交付订单，但不放弃观察",
+      "trigger": "订货会轮到我方或判断是否接单时",
+      "action": "按现有库存、产能、交期和账期确认可交付数量；不接必然违约的单；即使产能已满也继续只读观察后续轮次",
+      "avoid": "接超过交付能力的单；因暂时没合适单就放弃剩余机会",
+      "tags": [
+        "选单",
+        "订单",
+        "违约",
+        "订货会"
+      ],
+      "confidence": 0.92,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000009",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "跨年留存收益以正式报表成功记录为准",
+      "trigger": "跨年填写下一年报表时",
+      "action": "核对本地 report_ledger.json 与上年正式报表净利润；必要时用 retained_earnings 覆盖并留存凭证",
+      "avoid": "把暂存/试算当正式提交；台账缺失时默认留存为0",
+      "tags": [
+        "报表",
+        "跨年",
+        "留存",
+        "台账"
+      ],
+      "confidence": 0.92,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000010",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "订购原料与生产按 BOM 和到货前置期倒推",
+      "trigger": "安排采购、开工与订单交期时",
+      "action": "R1/R2 提前1季、R3/R4提前2季。先锁已签订单和复合产品半成品；跨年预产单独验算失单风险，未签收入不入预算。",
+      "avoid": "临开工才发现缺料或复合产品只留一步加工时间",
+      "tags": [
+        "原料",
+        "生产",
+        "交期",
+        "BOM"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000012",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "复合产品与已签基础产品共用库存",
+      "trigger": "同时经营P2和P5",
+      "action": "先锁定已签P2交货量，再核算P5半成品、原料与加工季。紧急采购单列增量损失。",
+      "avoid": "把同一件P2同时分配给销售和加工。",
+      "tags": [
+        "P5",
+        "P2",
+        "研发",
+        "采购",
+        "排产",
+        "库存"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000020",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "剩余1季生产周期必须按本期开工下期完工排交货",
+      "trigger": "Q3到期订单且Q2无kssc、线空闲",
+      "action": "先用库存和紧急采购满足到期单，本期开工只排下期到期单",
+      "avoid": "把本期开工算作本期可交",
+      "tags": [
+        "生产周期",
+        "紧急采购"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000038",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "原料到货付款gxyl必须计入救援现金表",
+      "trigger": "有在途原料且当前季度/下季度需gxyl入库",
+      "action": "先扣到货付款再算短贷需求和安全垫；不能用只扣紧急采购的现金表",
+      "avoid": "漏算gxyl付款导致高估安全垫50-80W",
+      "tags": [
+        "现金",
+        "gxyl"
+      ],
+      "confidence": 0.95,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000040",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "Q4卖线必须赶在gxysk之前，错过窗口平台判非法",
+      "trigger": "Q4需要卖线补充现金但已执行gxysk/交单",
+      "action": "有卖线需求时在Q4 gxyl后、gxysk前完成卖线决策",
+      "avoid": "把卖线放在交单/贴现/卖余料之后",
+      "tags": [
+        "卖线窗口",
+        "状态机"
+      ],
+      "confidence": 0.95,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000043",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "经营按平台窗口推进，不等待对手；仅在广告/选单等依赖对手时刷新最新全班数据",
+      "trigger": "用户询问是否等对手经营完再拉数据操作",
+      "action": "窗口开放即执行己方可控动作并回读；广告或选单前按需拉最新公告/实时情报；不要等待对手完成以免错过窗口",
+      "avoid": "被动等对手经营完再操作，或完全忽略对手情报",
+      "tags": [
+        "策略",
+        "节奏",
+        "情报"
+      ],
+      "confidence": 0.9,
+      "status": "candidate",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000070",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "1季生产周期下按季倒排订单：本季开工下季完工，手工线2季",
+      "trigger": "第五年持有多季度交付订单且产线有限",
+      "action": "按交付季度倒推开工档期，列出每季开工/完工/交付表，优先保证所有档期无遗漏；自动/柔性线连续排产，手工线提前2季开工",
+      "avoid": "只看总产能不看季度档期，导致某季集中交付时产能不足",
+      "tags": [
+        "生产",
+        "排产",
+        "订单",
+        "交付"
+      ],
+      "confidence": 0.9,
+      "status": "candidate",
+      "source": "",
+      "evidence": [
+        "通用平台规则与离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md"
+      ],
+      "id": "L000071",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    },
+    {
+      "title": "第一年优先把现金投向可计分资产",
+      "trigger": "第一年开局与厂房/产线规划",
+      "action": "在现金安全的前提下，优先投入产品研发、产线和已准入市场；保留足够现金覆盖季末管理费与维护费",
+      "avoid": "第一年盲目扩产导致季末现金不足",
+      "tags": [
+        "第一年",
+        "厂房",
+        "产线",
+        "研发",
+        "现金"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "source": "",
+      "evidence": [
+        "通用离线模拟复盘"
+      ],
+      "citations": [
+        "docs/operations.md",
+        "docs/simulation.md"
+      ],
+      "id": "L000016",
+      "created_at": "2026-01-01 00:00:00+0800",
+      "last_seen": "2026-01-01 00:00:00+0800",
+      "observations": 1
+    }
+  ]
+}

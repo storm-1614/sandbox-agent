@@ -1,0 +1,117 @@
+[
+  {
+    "topic": "平台接口、状态机与防破产保护",
+    "keywords": [
+      "接口",
+      "状态",
+      "ops",
+      "季末",
+      "现金",
+      "破产",
+      "登录",
+      "api",
+      "决策"
+    ],
+    "files": [
+      "README.md",
+      "docs/operations.md"
+    ]
+  },
+  {
+    "topic": "第一年开局、厂房与产线",
+    "keywords": [
+      "第一年",
+      "开局",
+      "厂房",
+      "产线",
+      "研发",
+      "iso",
+      "手工线",
+      "现金"
+    ],
+    "files": [
+      "docs/operations.md",
+      "docs/simulation.md"
+    ]
+  },
+  {
+    "topic": "三张报表、结账与留存",
+    "keywords": [
+      "报表",
+      "结账",
+      "q4",
+      "留存",
+      "利润",
+      "资产负债",
+      "税",
+      "提交"
+    ],
+    "files": [
+      "docs/operations.md"
+    ]
+  },
+  {
+    "topic": "广告、订货会选单与竞争情报",
+    "keywords": [
+      "广告",
+      "选单",
+      "订货会",
+      "竞争",
+      "情报",
+      "顺位",
+      "订单",
+      "交付",
+      "违约"
+    ],
+    "files": [
+      "docs/operations.md"
+    ]
+  },
+  {
+    "topic": "物料、生产与交付",
+    "keywords": [
+      "原料",
+      "bom",
+      "生产",
+      "到货",
+      "交付",
+      "产能",
+      "排产"
+    ],
+    "files": [
+      "docs/simulation.md",
+      "docs/operations.md"
+    ]
+  },
+  {
+    "topic": "贷款、利息与现金安全",
+    "keywords": [
+      "贷款",
+      "短贷",
+      "长贷",
+      "利息",
+      "额度",
+      "融资",
+      "还本"
+    ],
+    "files": [
+      "docs/operations.md"
+    ]
+  },
+  {
+    "topic": "离线模拟与自学习记忆",
+    "keywords": [
+      "模拟",
+      "种子",
+      "验证",
+      "经验",
+      "教训",
+      "自学习",
+      "记忆"
+    ],
+    "files": [
+      "docs/simulation.md",
+      "docs/self_learning.md"
+    ]
+  }
+]

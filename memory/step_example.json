@@ -1,0 +1,31 @@
+{
+  "session": "2026-current",
+  "year": 1,
+  "quarter": 1,
+  "stage": "执行",
+  "summary": "示例：开始当季并租中厂房",
+  "tags": ["第一年", "厂房", "现金", "操作"],
+  "observation": {
+    "ops": ["cd", "djks"],
+    "cash": 650,
+    "period": "第1年1季度"
+  },
+  "decision": "先开始当季，再按主方案租中厂房",
+  "expected": {"cash_after": 625, "op": "gzcf"},
+  "actual": {"cash_after": 625, "ops_after": ["ddyl", "gzcf", "gxyl"]},
+  "verification": {"ok": true, "evidence": "回读 state 现金与 ops 均符合预期"},
+  "reward": 1,
+  "open_questions": [],
+  "lessons": [
+    {
+      "title": "示例经验标题（可留空数组不新增经验）",
+      "trigger": "类似场景触发条件",
+      "action": "下次应执行的动作",
+      "avoid": "应避免的动作",
+      "tags": ["示例"],
+      "confidence": 0.6,
+      "status": "candidate",
+      "evidence": ["本步回执与回读状态"]
+    }
+  ]
+}
